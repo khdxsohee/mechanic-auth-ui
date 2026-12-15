@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FORGE</title>
+<style>
+  :root{
+    --bg-0:#0b0c0f;
+    --bg-1:#14161b;
+    --bg-2:#1b1e25;
+    --steel:#2a2e37;
+    --line:#2f343f;
+    --orange:#ff6a13;
+    --orange-soft:#ff8a3d;
+    --orange-glow:rgba(255,106,19,.35);
+    --amber:#ffb347;
+    --text:#e8e6df;
+    --muted:#8a8d93;
+    --danger:#ff4d3d;
+    --ok:#7bd389;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(255,106,19,.08), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(255,138,61,.06), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), #07080a);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, #000 40%, transparent 80%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .bracket{
+    position:fixed;
+    width:40px;height:40px;
+    border:2px solid var(--orange);
+    opacity:.6;
+    z-index:1;
+  }
+  .bracket.tl{top:20px;left:20px;border-right:none;border-bottom:none}
+  .bracket.tr{top:20px;right:20px;border-left:none;border-bottom:none}
+  .bracket.bl{bottom:20px;left:20px;border-right:none;border-top:none}
+  .bracket.br{bottom:20px;right:20px;border-left:none;border-top:none}
+
+  .shell{
+    position:relative;
+    z-index:2;
+    width:min(1080px, 100%);
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-0));
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.02) inset,
+      0 40px 80px -20px rgba(0,0,0,.8),
+      0 0 120px -40px var(--orange-glow);
+  }
+
+  /* LEFT */
+  .panel-left{
+    position:relative;
+    padding:40px 36px;
+    background:
+      radial-gradient(600px 300px at 0% 0%, rgba(255,106,19,.08), transparent 60%),
+      linear-gradient(180deg, #101217, #0a0b0f);
+    border-right:1px solid var(--line);
+    min-height:640px;
+    display:flex;
+    flex-direction:column;
+  }
+  .rivet{
+    position:absolute;
+    width:10px;height:10px;border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #5a6070, #1c1f26 70%);
+    box-shadow: inset 0 0 2px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .rivet.tl{top:10px;left:10px}
+  .rivet.tr{top:10px;right:10px}
+  .rivet.bl{bottom:10px;left:10px}
+  .rivet.br{bottom:10px;right:10px}
+
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-size:11px;
+    letter-spacing:.3em;
+    color:var(--text);
+    font-weight:700;
+  }
+  .brand .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 10px var(--orange), 0 0 20px var(--orange-glow);
+    animation: pulse 2.4s infinite ease-in-out;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1; transform:scale(1)}
+    50%{opacity:.55; transform:scale(.85)}
+  }
+
+  .title-block{margin-top:auto; margin-bottom:40px}
+  .title-block h1{
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight:800;
+    font-size:56px;
+    line-height:1;
+    letter-spacing:-.03em;
+    color:#f4f1ea;
+  }
+  .title-block h1 span{
+    color:var(--orange);
+    display:inline-block;
+    position:relative;
+  }
+  .title-block h1 span::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:4px;
+    height:3px; background:var(--orange);
+    opacity:.4;
+  }
+
+  /* Gauge - cleaner */
+  .gauge{
+    display:flex; align-items:center; gap:24px;
+    padding:20px;
+    border:1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent);
+    border-radius:3px;
+  }
+  .dial{
+    position:relative;
+    width:120px;height:120px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%, #1a1d24 0%, #0c0d11 70%),
+      #0c0d11;
+    border:2px solid #2a2e37;
+    box-shadow:
+      inset 0 0 20px rgba(0,0,0,.8),
+      inset 0 0 0 4px #14171d,
+      0 0 0 1px rgba(255,255,255,.03);
+    flex-shrink:0;
+  }
+  .dial svg{width:100%;height:100%; transform:rotate(-90deg)}
+  .dial .track{stroke:#1e222a; stroke-width:6; fill:none}
+  .dial .fill{
+    stroke:url(#grad);
+    stroke-width:6;
+    fill:none;
+    stroke-linecap:round;
+    stroke-dasharray: 251;
+    stroke-dashoffset: 251;
+    transition: stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .dial .needle{
+    position:absolute;
+    left:50%; top:50%;
+    width:2px; height:50px;
+    background: linear-gradient(180deg, var(--orange), #b84a0a);
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -100%) rotate(-120deg);
+    border-radius:2px;
+    box-shadow: 0 0 8px var(--orange-glow);
+    transition: transform 1.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .dial .hub{
+    position:absolute;
+    left:50%; top:50%;
+    width:14px;height:14px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #6a7080, #1c1f26 70%);
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 0 2px #0a0b0f, 0 0 0 3px #2a2e37;
+  }
+  .dial .label{
+    position:absolute;
+    bottom:18px; left:0; right:0;
+    text-align:center;
+    font-size:9px;
+    letter-spacing:.3em;
+    color:var(--muted);
+  }
+
+  .big-num{
+    display:flex; flex-direction:column;
+  }
+  .big-num .val{
+    font-family:'Inter', sans-serif;
+    font-size:48px;
+    font-weight:700;
+    color:var(--orange);
+    line-height:1;
+    letter-spacing:-.02em;
+  }
+  .big-num .unit{
+    font-size:10px;
+    letter-spacing:.3em;
+    color:var(--muted);
+    margin-top:6px;
+    text-transform:uppercase;
+  }
+
+  /* RIGHT */
+  .panel-right{
+    padding:48px 44px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* Toggle */
+  .switch{
+    display:flex;
+    background:#0f1116;
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:4px;
+    position:relative;
+  }
+  .switch button{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-family:inherit;
+    font-size:11px;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    padding:12px 10px;
+    cursor:pointer;
+    position:relative;
+    z-index:2;
+    transition: color .3s;
+  }
+  .switch button.active{color:#0a0b0f}
+  .switch .slider{
+    position:absolute;
+    top:4px; left:4px;
+    width:calc(50% - 4px);
+    height:calc(100% - 8px);
+    background: linear-gradient(180deg, var(--orange-soft), var(--orange));
+    border-radius:2px;
+    transition: transform .4s cubic-bezier(.6,.05,.2,1);
+    box-shadow:
+      0 0 20px var(--orange-glow),
+      inset 0 1px 0 rgba(255,255,255,.3),
+      inset 0 -2px 0 rgba(0,0,0,.2);
+    z-index:1;
+  }
+  .switch[data-mode="signup"] .slider{
+    transform: translateX(100%);
+  }
+
+  /* Forms */
+  .forms{margin-top:28px; flex:1; position:relative}
+  .form{
+    display:none;
+    flex-direction:column;
+    gap:16px;
+    animation: fadeSlide .5s ease;
+  }
+  .form.active{display:flex}
+  @keyframes fadeSlide{
+    from{opacity:0; transform:translateY(8px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+  .field{display:flex; flex-direction:column; gap:8px}
+  .field label{
+    font-size:10px;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .input-wrap{
+    position:relative;
+    display:flex;
+    align-items:center;
+    background:#0c0e13;
+    border:1px solid var(--line);
+    border-radius:2px;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .input-wrap:focus-within{
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255,106,19,.12), inset 0 0 0 1px var(--orange);
+  }
+  .input-wrap svg.ico{
+    width:16px;height:16px;
+    margin-left:14px;
+    color:var(--muted);
+    flex-shrink:0;
+    transition: color .25s;
+  }
+  .input-wrap:focus-within svg.ico{color:var(--orange)}
+  .input-wrap input{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    font-family:inherit;
+    font-size:13px;
+    padding:14px 14px;
+    letter-spacing:.02em;
+  }
+  .input-wrap input::placeholder{color:#4a4e57}
+  .input-wrap .toggle-eye{
+    background:transparent; border:none; cursor:pointer;
+    padding:0 14px;
+    color:var(--muted);
+    display:flex; align-items:center;
+  }
+  .input-wrap .toggle-eye:hover{color:var(--orange)}
+
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+
+  .extras{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:4px;
+    font-size:11px;
+  }
+  .checkbox{
+    display:flex; align-items:center; gap:10px;
+    color:var(--muted);
+    cursor:pointer;
+    user-select:none;
+  }
+  .checkbox input{display:none}
+  .checkbox .box{
+    width:14px;height:14px;
+    border:1px solid var(--line);
+    background:#0c0e13;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition: all .2s;
+  }
+  .checkbox input:checked + .box{
+    background:var(--orange);
+    border-color:var(--orange);
+  }
+  .checkbox input:checked + .box::after{
+    content:""; width:6px; height:3px;
+    border-left:2px solid #0a0b0f;
+    border-bottom:2px solid #0a0b0f;
+    transform: rotate(-45deg) translate(1px,-1px);
+  }
+  .link{
+    color:var(--orange);
+    text-decoration:none;
+    letter-spacing:.05em;
+  }
+  .link:hover{color:var(--orange-soft); text-decoration:underline}
+
+  .submit{
+    margin-top:8px;
+    position:relative;
+    background: linear-gradient(180deg, var(--orange-soft), var(--orange));
+    color:#0a0b0f;
+    border:none;
+    padding:16px 20px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    cursor:pointer;
+    border-radius:2px;
+    overflow:hidden;
+    transition: transform .15s, box-shadow .25s;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.3) inset,
+      0 10px 30px -10px var(--orange-glow),
+      inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .submit:hover{
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.3) inset,
+      0 15px 40px -10px var(--orange),
+      inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .submit:active{transform: translateY(1px)}
+  .submit::before{
+    content:"";
+    position:absolute; top:0; left:-100%;
+    width:100%; height:100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+    transition: left .6s;
+  }
+  .submit:hover::before{left:100%}
+  .submit .arrow{
+    display:inline-block; margin-left:10px;
+    transition: transform .25s;
+  }
+  .submit:hover .arrow{transform: translateX(4px)}
+
+  .divider{
+    display:flex; align-items:center;
+    margin: 22px 0 18px;
+  }
+  .divider::before{
+    content:""; flex:1; height:1px;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+  }
+
+  .socials{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+  .soc{
+    background:#0c0e13;
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:12px;
+    border-radius:2px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: all .2s;
+  }
+  .soc:hover{
+    border-color: var(--orange);
+    color:var(--orange);
+    background: rgba(255,106,19,.04);
+  }
+  .soc svg{width:18px;height:18px}
+
+  .foot{
+    margin-top:auto;
+    padding-top:22px;
+    font-size:10px;
+    color:var(--muted);
+    text-align:center;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+  }
+
+  @media (max-width: 880px){
+    .shell{grid-template-columns:1fr}
+    .panel-left{min-height:auto; padding:32px 28px}
+    .panel-right{padding:32px 28px}
+    .title-block h1{font-size:40px}
+    .gauge{flex-direction:column; align-items:flex-start}
+  }
+
+  .noise{
+    position:fixed; inset:0; pointer-events:none; z-index:3;
+    opacity:.04;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+</style>
+</head>
+<body>
+  <div class="bracket tl"></div>
+  <div class="bracket tr"></div>
+  <div class="bracket bl"></div>
+  <div class="bracket br"></div>
+  <div class="noise"></div>
+
+  <div class="shell">
+    <!-- LEFT -->
+    <aside class="panel-left">
+      <span class="rivet tl"></span>
+      <span class="rivet tr"></span>
+      <span class="rivet bl"></span>
+      <span class="rivet br"></span>
+
+      <div class="brand">
+        <span class="dot"></span>
+        <span>FORGE</span>
+      </div>
+
+      <div class="title-block">
+        <h1>Enter<br/>the <span>machine.</span></h1>
+      </div>
+
+      <div class="gauge">
+        <div class="dial">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffb347"/>
+                <stop offset="100%" stop-color="#ff6a13"/>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="50" cy="50" r="40"/>
+            <circle class="fill" id="gaugeFill" cx="50" cy="50" r="40"/>
+          </svg>
+          <div class="needle" id="needle"></div>
+          <div class="hub"></div>
+          <div class="label">PSI</div>
+        </div>
+        <div class="big-num">
+          <div class="val" id="psiVal">0</div>
+          <div class="unit">Pressure</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT -->
+    <section class="panel-right">
+      <div class="switch" data-mode="signin" id="switch">
+        <div class="slider"></div>
+        <button type="button" data-target="signin" class="active">Sign In</button>
+        <button type="button" data-target="signup">Sign Up</button>
+      </div>
+
+      <div class="forms">
+        <!-- SIGN IN -->
+        <form class="form active" id="signin" onsubmit="event.preventDefault(); submitForm('signin')">
+          <div class="field">
+            <label>Email</label>
+            <div class="input-wrap">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <path d="M22 6l-10 7L2 6"/>
+              </svg>
+              <input type="email" placeholder="you@email.com" autocomplete="username"/>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input type="password" id="pw1" placeholder="••••••••" autocomplete="current-password"/>
+              <button type="button" class="toggle-eye" onclick="togglePw('pw1', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="extras">
+            <label class="checkbox">
+              <input type="checkbox" checked/>
+              <span class="box"></span>
+              Remember me
+            </label>
+            <a href="#" class="link">Forgot?</a>
+          </div>
+
+          <button type="submit" class="submit">
+            Continue <span class="arrow">→</span>
+          </button>
+
+          <div class="divider"></div>
+
+          <div class="socials">
+            <button type="button" class="soc" aria-label="Google">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            </button>
+            <button type="button" class="soc" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.2.9 2.4v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+            </button>
+            <button type="button" class="soc" aria-label="Apple">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- SIGN UP -->
+        <form class="form" id="signup" onsubmit="event.preventDefault(); submitForm('signup')">
+          <div class="row">
+            <div class="field">
+              <label>First Name</label>
+              <div class="input-wrap">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input type="text" placeholder="Ada"/>
+              </div>
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <div class="input-wrap">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input type="text" placeholder="Lovelace"/>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Email</label>
+            <div class="input-wrap">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <path d="M22 6l-10 7L2 6"/>
+              </svg>
+              <input type="email" placeholder="you@email.com"/>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+              </svg>
+              <input type="password" id="pw2" placeholder="••••••••" autocomplete="new-password"/>
+              <button type="button" class="toggle-eye" onclick="togglePw('pw2', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="extras">
+            <label class="checkbox">
+              <input type="checkbox"/>
+              <span class="box"></span>
+              I agree to terms
+            </label>
+          </div>
+
+          <button type="submit" class="submit">
+            Create Account <span class="arrow">→</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="foot">
+        © 2026 Forge
+      </div>
+    </section>
+  </div>
+
+<script>
+  const sw = document.getElementById('switch');
+  const btns = sw.querySelectorAll('button');
+  const forms = document.querySelectorAll('.form');
+  btns.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const t = b.dataset.target;
+      sw.dataset.mode = t;
+      btns.forEach(x=>x.classList.toggle('active', x===b));
+      forms.forEach(f=>f.classList.toggle('active', f.id===t));
+      animateGauge();
+    });
+  });
+
+  function togglePw(id, btn){
+    const i = document.getElementById(id);
+    i.type = i.type === 'password' ? 'text' : 'password';
+  }
+
+  const fill = document.getElementById('gaugeFill');
+  const needle = document.getElementById('needle');
+  const psi = document.getElementById('psiVal');
+  const C = 2 * Math.PI * 40;
+
+  function animateGauge(){
+    const pct = 0.55 + Math.random()*0.35;
+    const offset = C - (C * pct);
+    fill.style.strokeDashoffset = offset;
+    const deg = -120 + (240 * pct);
+    needle.style.transform = `translate(-50%, -100%) rotate(${deg}deg)`;
+    psi.textContent = Math.round(pct * 2400);
+  }
+
+  setTimeout(animateGauge, 400);
+  setInterval(()=>{
+    const jitter = (Math.random()-0.5)*0.04;
+    const current = parseFloat(fill.style.strokeDashoffset || C);
+    const target = Math.max(20, Math.min(C-20, current + jitter*C));
+    fill.style.strokeDashoffset = target;
+    const pct = 1 - (target/C);
+    const deg = -120 + (240 * pct);
+    needle.style.transform = `translate(-50%, -100%) rotate(${deg}deg)`;
+    psi.textContent = Math.round(pct * 2400);
+  }, 2200);
+
+  function submitForm(which){
+    const btn = document.querySelector(`#${which} .submit`);
+    const original = btn.innerHTML;
+    btn.innerHTML = '...';
+    btn.style.pointerEvents = 'none';
+    setTimeout(()=>{
+      btn.innerHTML = '✓';
+      btn.style.background = 'linear-gradient(180deg, #8fe3a0, #4caf50)';
+      setTimeout(()=>{
+        btn.innerHTML = original;
+        btn.style.background = '';
+        btn.style.pointerEvents = '';
+      }, 1400);
+    }, 1000);
+  }
+</script>
+</body>
+</html>
